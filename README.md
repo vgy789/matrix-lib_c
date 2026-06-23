@@ -2,70 +2,45 @@
 
 # Matrix Library
 
-Implementation of a matrix library in C that provides basic operations for working with matrices.
+A C library that provides a small, explicit API for dynamic matrices.
 
-## Features
+**Built:** August 31–September 12, 2024.
 
-### Matrix Operations
-- Creating and removing
-- Comparison
-- Addition, subtraction
-- Matrix multiplication by number/matrix
-- Transposition
-- Calculation of determinants
-- Calculation of complements matrix
-- Finding inverse matrix
+The library centralizes common matrix operations and their validation. A caller receives a result or a clear error code instead of reimplementing allocation, dimension checks and linear-algebra routines.
 
-## Build and Usage
+## Implementation highlights
 
-### Building the Library
+- A matrix stores dimensions and a dynamically allocated `double **`.
+- Creation and removal are exposed through one ownership API.
+- Every operation validates dimensions and matrix state.
+- Equality uses an epsilon instead of exact floating-point comparison.
+- Matrix multiplication uses the standard row-by-column algorithm.
+- Determinants are calculated recursively with Laplace expansion.
+- Cofactors and the determinant are reused to build the inverse matrix.
+- Error codes distinguish an invalid matrix from an impossible calculation.
 
-```bash
-make s21_matrix.a
-```
+Supported operations: create, remove, compare, add, subtract, multiply, transpose, determinant, cofactors and inverse.
 
-### Using in Your Project
-
-1. Include the header file:
-```c
-#include "s21_matrix.h"
-```
-
-2. Compile your project with the library:
-```bash
-gcc your_file.c s21_matrix.a -o your_program
-```
-
-## Testing
-
-The project includes unit tests written using the check library.
-
-### Running Tests
+## Build and test
 
 ```bash
+make
 make test
+make gcov_report
 ```
 
-Tests cover all basic matrix operations and verify correct handling of edge cases.
+The static library is created at `bin/s21_matrix.a`.
 
-## Implementation Details
+```c
+#include "src/s21_matrix.h"
+```
 
-### Determinant Calculation Algorithm
+```bash
+gcc example.c bin/s21_matrix.a -lm -o example
+```
 
-The project uses a recursive algorithm to calculate determinants using the first row expansion method (Laplace expansion):
+Tests use Check and are generated from `tests/in`.
 
-1. For 1x1 matrices, returns the single element
-2. For 2x2 matrices, uses the formula: ad - bc
-3. For larger matrices:
-   - Expansion is performed along the first row
-   - For each element in the first row:
-     * Calculate the corresponding minor (submatrix without current row and column)
-     * Recursively calculate the determinant of the minor
-     * Multiply the result by the element and corresponding sign (+/-)
-   - Sum up the products
+## License
 
-Expansion formula:
-det(A) = a₁₁M₁₁ - a₁₂M₁₂ + a₁₃M₁₃ - ... ± a₁ₙM₁ₙ
-
-where a₁ᵢ are elements of the first row, M₁ᵢ are corresponding minors
-
+Apache License 2.0. See [LICENSE](LICENSE).
